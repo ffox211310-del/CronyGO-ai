@@ -67,7 +67,7 @@ const modelSource = mmprojUrl? { url: modelUrl, mmprojUrl}: modelUrl;
 if (mmprojUrl) console.log("[Wllama] mmproj:", mmprojUrl);
 await this.wllama.loadModelFromUrl(modelSource, {
       n_ctx: contextSize,
-      n_gpu_layers: 0,
+      n_gpu_layers: -1,
       n_threads: nThreads,
       // Thinkを分離して reasoning_content で受け取る指定（ロード時）
       reasoning_format: "deepseek",
@@ -161,7 +161,7 @@ async unload() {
   await this.wllama.loadModel(files, {
     
     n_ctx: opts.context_size ?? 4096,
-    n_gpu_layers: 0,
+    n_gpu_layers: -1,
     n_threads: nThreads,
     // 同上
     reasoning_format: "deepseek",

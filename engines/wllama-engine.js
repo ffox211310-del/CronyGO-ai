@@ -69,7 +69,8 @@ await this.wllama.loadModelFromUrl(modelSource, {
       n_ctx: contextSize,
       n_gpu_layers: 0,
       n_threads: nThreads,
-      // Thinkを分離して reasoning_content で受け取る指定（ロード時）
+            // Thinkを分離して reasoning_content で受け取る指定（ロード時）
+      reasoning: true,
       reasoning_format: "deepseek",
       // Think専用の上限。本文の max_tokens とは別枠（ロード時）
       reasoning_budget_tokens: 2048,
@@ -163,7 +164,8 @@ async unload() {
     n_ctx: opts.context_size ?? 4096,
     n_gpu_layers: 0,
     n_threads: nThreads,
-    // 同上
+        // 同上
+    reasoning: true,
     reasoning_format: "deepseek",
     reasoning_budget_tokens: 2048,
   });

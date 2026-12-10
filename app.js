@@ -501,16 +501,34 @@ marked.setOptions({ gfm: true, breaks: true});
 function renderMarkdown(text) {
 if (!text) return '';
 const t = preprocessMarkdown(String(text).trim());
+// LaTeX数式は marked に食われる前に退避して、後でKaTeX描画する
+const BS = String.fromCharCode(92);
+const maths = [];
+const mathRe = new RegExp(BS + BS + '([[(])([^]*?)' + BS + BS + '([])])', 'g');
+const protectedText = t.replace(mathRe, (m, open, inner) => {
+maths.push({ inner: inner, display: open === '[' });
+return '@@MATH' + (maths.length - 1) + '@@';
+});
 let html;
 try {
-html = marked.parse(t);
+html = marked.parse(protectedText);
 } catch {
 // 万一パースに失敗したら、最低限エスケープ＋改行だけして返す
-return escapeHtml(t).replace(/\n/g, '<br>');
+return escapeHtml(t).split(String.fromCharCode(10)).join('<br>');
 }
-return DOMPurify.sanitize(html);
+html = DOMPurify.sanitize(html);
+if (typeof katex !== 'undefined' && maths.length > 0) {
+html = html.replace(/@@MATH([0-9]+)@@/g, (m, i) => {
+const item = maths[Number(i)];
+try {
+return katex.renderToString(item.inner, { displayMode: item.display, throwOnError: false });
+} catch {
+return m;
 }
-
+});
+}
+return html;
+}
 
 // 思考ブロック（折りたたみ）を組み立てる。本文とは別枠
 function createThinkBlock(thinkText, collapsed = true) {
@@ -521,7 +539,7 @@ head.className = "think-head";
 head.innerHTML = '<span>' + t('dynThinkLabel') + '</span><span class="think-chev">▾</span>';
 const body = document.createElement("div");
 body.className = "think-body";
-body.textContent = thinkText || "";
+body.innerHTML = renderMarkdown(thinkText || "");
 head.addEventListener("click", () => block.classList.toggle("closed"));
 block.appendChild(head);
 block.appendChild(body);

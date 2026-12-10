@@ -504,7 +504,7 @@ const t = preprocessMarkdown(String(text).trim());
 // LaTeX数式は marked に食われる前に退避して、後でKaTeX描画する
 const BS = String.fromCharCode(92);
 const maths = [];
-const mathRe = new RegExp(BS + BS + '([[(])([^]*?)' + BS + BS + '([])])', 'g');
+const mathRe = new RegExp(BS + BS + '([[(])([^]*?)(?:' + BS + BS + ']|' + BS + BS + '[)])', 'g');
 const protectedText = t.replace(mathRe, (m, open, inner) => {
 maths.push({ inner: inner, display: open === '[' });
 return '@@MATH' + (maths.length - 1) + '@@';

@@ -1683,6 +1683,12 @@ const genStats = (() => {
 full = full.replace(/^\s*\*\*\s*$/gm, '').trim();
 full = full.replace(/\n{3,}/g, '\n\n').trim();
 
+// 思考ブロックをMarkdown＋数式で描画し直す（生成中はプレーンテキスト）
+if (thinkBlockEl && thinkFull) {
+const tb = thinkBlockEl.querySelector(".think-body");
+if (tb) tb.innerHTML = renderMarkdown(thinkFull);
+}
+
 assistantDiv.classList.remove("pending");
 
 if (isKilled) {

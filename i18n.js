@@ -47,7 +47,7 @@ const I18N = {
     contextDesc: "会話に保持できる情報量",
     contextWarn: "⚠ 変更後は再ダウンロードしてください",
     langReloadWarn: "⚠ 変更後は一度リロードしてください",
-    threadsLabel: "CPUスレッド数",
+    threadsLabel: "CPUスレッド数(WebLLMでは使えません)",
     threadsAuto: "自動（端末に合わせる）",
     threadsDesc: "GGUFモデルの推論に使うスレッド数",
     threadsWarn: "⚠ 変更後はモデルを再読込してください",

@@ -1,4 +1,4 @@
-const CACHE_NAME = "cronygo-v124";
+const CACHE_NAME = "cronygo-v125";
 
 const urlsToCache = [
 "./",

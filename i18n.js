@@ -284,7 +284,7 @@ const I18N = {
     contextDesc: "How much of the conversation is kept in memory",
     contextWarn: "⚠ Please re-download after changing this",
     langReloadWarn: "⚠ Please reload once after changing",
-    threadsLabel: "CPU Threads",
+    threadsLabel: "CPU Threads(not applicable to WebLLM)",
     threadsAuto: "Auto (match device)",
     threadsDesc: "Threads used for GGUF model inference",
     threadsWarn: "⚠ Please reload the model after changing this",

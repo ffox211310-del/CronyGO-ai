@@ -1591,6 +1591,7 @@ const genT0 = performance.now();
 let genFirstAt = 0;
 let genLastAt = 0;
 let genTokens = 0;
+let bodyTokens = 0;
 // 生成開始前に停止されていたら生成自体を始めない（開始前のinterruptはエンジンに効かないため）
 for await (const chunk of abortFlag? []: engineManager.chat(sendMessages, {
 temperature: temp,
@@ -1625,6 +1626,11 @@ smartScroll();
 continue;
 }
 const delta = chunk.text;
+bodyTokens++;
+if (bodyTokens >= max_tokens && !hitMaxChars) {
+  hitMaxChars = true;
+  try { await engineManager.interrupt(); } catch {}
+}
 
 // 本文が始まったら思考ブロックを畳み、本文バブルを出す
 if (thinkBlockEl &&!thinkCollapsed) {

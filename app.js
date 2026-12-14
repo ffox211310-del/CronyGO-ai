@@ -1986,7 +1986,10 @@ if (localGgufBtn && localGgufFile) {
   localGgufBtn.addEventListener('click', () => localGgufFile.click());
 
   localGgufFile.addEventListener('change', async (e) => {
-    const files = [...e.target.files].filter(f => f.name.toLowerCase().endsWith('.gguf'));
+    const files = [...e.target.files].filter(f => {
+      const n = f.name.toLowerCase();
+      return n.endsWith('.gguf') || n.endsWith('.litertlm');
+    });
     if (!files.length) {
       alert(t('dynSelectGguf'));
       localGgufFile.value = '';
@@ -2122,6 +2125,8 @@ const MP_INFO = {
   "FalconH1-1.5B":  { name: "FalconH1 1.5B",  desc: t('dynDesc_FalconH1') },
   //"Serow-0.5B": { name: "Serow 0.5B",     desc: "WebAIPocket製のβ試験型" },
   "Diffenion-Mk.1":  { name: "Diffenion Mk.1",  desc: t('dynDesc_Diffenion') },
+  //ここからLiteRT
+  "Gemma4-E2B":  { name: "Gemma 4 E2B",  desc: t('dynDesc_Gemma4E2B') },
 };
 
 (() => {
@@ -2136,6 +2141,7 @@ if (missing.length || !selectEl) { alert(t('dynMpMissingPrefix') + missing.join(
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isGguf = key => { const id = MODELS[key] || ''; return /\.gguf/i.test(id) || id.startsWith('http'); };
+  const isLiteRT = key => { const id = MODELS[key] || ''; return id.toLowerCase().includes('.litertlm'); };
   const info = key => MP_INFO[key] || { name: key, desc: '' };
 
   function updateLabel(){
@@ -2160,7 +2166,7 @@ if (missing.length || !selectEl) { alert(t('dynMpMissingPrefix') + missing.join(
           <div class="mp-badges">
             ${live ? '<span class="mp-badge live">' + t('dynRunningBadge') + '</span>' : ''}
             ${custom ? '<span class="mp-badge">' + t('dynCustomBadge') + '</span>' : ''}
-            <span class="mp-badge">${isGguf(key) ? 'GGUF' : 'MLC'}</span>
+            <span class="mp-badge">${isLiteRT(key) ? 'LiteRT' : isGguf(key) ? 'GGUF' : 'MLC'}</span>
           </div>
           <span class="mp-check"></span>
         </button>`;

@@ -1179,8 +1179,9 @@ if (!isFirstPhase) addMessage("system", isReload ? `${key}${t('dynReloadStartSuf
     const n_threads = storedThreads === 'auto' ? 'auto' : parseInt(storedThreads);
 
 if (key.startsWith("__local__:")) {
-  // ローカルモデルは保持しているFileから積み直す
-  const file = engineManager.engines.wllama.localFile;
+  // ローカルモデルは保持しているFileから積み直す（GGUF / LiteRT 両対応）
+  const file = engineManager.engines.wllama.localFile
+    || engineManager.engines.litert.localFile;
   if (!file) throw new Error(t('dynLocalFileMissing'));
   await engineManager.loadLocalFile(file, null, { context_size, n_threads });
 } else {

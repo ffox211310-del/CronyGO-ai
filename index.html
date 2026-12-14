@@ -279,7 +279,12 @@
 高いほど同じ単語や表現の繰り返しを抑えます
 </div>
 </div>
- 
+
+ <div class="settings-section">
+  <div class="settings-label" data-i18n="litertLabel">LiteRT（Gemma）</div>
+  <div class="settings-desc" data-i18n="litertDesc">LiteRTモデルはGPU専用です。CPUでは動きません。</div>
+  <div class="settings-desc" style="color:#ffb84d; margin-top:4px;" data-i18n="litertWarn">⚠ WebGPU必須（Chrome系）。Firefoxでは動きません。</div>
+ </div>
   
 </div>
 </div>
@@ -296,7 +301,7 @@
       <span style="color:var(--accent);">※大容量モデルはメモリ不足でタブが落ちる場合があります</span>
     </div>
    
-    <input type="file" id="local-gguf-file" accept=".gguf" multiple style="display:none;">
+    <input type="file" id="local-gguf-file" accept=".gguf,.litertlm" multiple style="display:none;">
    
     <button id="local-gguf-btn" class="primary-btn" style="width:100%;" data-i18n="localLoadBtn">
       GGUFファイルを選択して読み込む

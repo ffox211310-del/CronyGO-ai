@@ -31,6 +31,44 @@ wllama.wasm is a WebAssembly build of llama.cpp.
 
 ---
 
+LiteRT-LM
+
+Package: "@litert-lm/core"
+Version: "0.20.1"
+License: Apache License 2.0
+Copyright: Google LLC and contributors
+
+LiteRT-LM is used as the browser-side inference engine for running .litertlm models with WebGPU.
+
+---
+
+Gemma 4
+
+Models:
+- Gemma-4-E2B-it (gemma-4-E2B-it-gpu.litertlm)
+- Gemma-4-E4B-it (gemma-4-E4B-it-gpu.litertlm)
+
+License: Gemma Terms of Use
+Copyright: Google LLC
+Source: https://ai.google.dev/gemma/terms
+LiteRT-LM conversion: litert-community (https://huggingface.co/litert-community)
+
+Models are downloaded directly from Hugging Face at runtime and are not redistributed by CronyGO.
+They remain subject to the Gemma Terms of Use.
+
+---
+
+KaTeX
+
+Package: "katex"
+Version: "0.16.11"
+License: MIT License (fonts: SIL Open Font License 1.1)
+Copyright: Khan Academy and contributors
+
+KaTeX is used to render mathematical notation in assistant replies.
+
+---
+
 marked
 
 Package: "marked"

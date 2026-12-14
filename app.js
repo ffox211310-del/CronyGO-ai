@@ -6,7 +6,7 @@ import { marked} from "./lib/marked.esm.js";
 import DOMPurify from "./lib/purify.esm.js";
 import { initI18n, t} from "./i18n.js";
 
-const DEFAULT_SYSTEM_PROMPT = "あなたは様々な質問に答えるアシスタントです。簡素かつ丁寧に答えなさい。";
+const DEFAULT_SYSTEM_PROMPT = "あなたは様々な質問に答える親切なアシスタントです。";
 const LS_PROMPT_KEY = "cronygo_system_prompt";
 const LS_THEME_KEY = "cronygo_theme";
 const LS_DEV_CONSOLE_KEY = "cronygo_dev_console";

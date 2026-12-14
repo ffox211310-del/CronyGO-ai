@@ -22,6 +22,7 @@ export const MODELS = {
   "Diffenion-Mk.1": "https://huggingface.co/WebAIPocket/Diffenion-Mk.1-Qwen2.5-1.5B-gguf/resolve/main/Diffenion-Mk1v6-1.5B.Q6_K.gguf",
   //ここからLiteRT（GPU専用・WebGPU必須。約2.3GB）
   "Gemma4-E2B": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it-gpu.litertlm",
+  "Gemma4-E4B": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it-gpu.litertlm",
 };
 
 // VLモデルの mmproj（画像エンコーダ）のURL。本体のキーと対応させる

@@ -2127,6 +2127,7 @@ const MP_INFO = {
   "Diffenion-Mk.1":  { name: "Diffenion Mk.1",  desc: t('dynDesc_Diffenion') },
   //ここからLiteRT
   "Gemma4-E2B":  { name: "Gemma 4 E2B",  desc: t('dynDesc_Gemma4E2B') },
+  "Gemma4-E4B":  { name: "Gemma 4 E4B",  desc: t('dynDesc_Gemma4E4B') },
 };
 
 (() => {

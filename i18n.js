@@ -244,7 +244,8 @@ const I18N = {
     dynDesc_LFMVL450M: "画像が読めるVLモデル（Wllama・実験中）",
     dynDesc_FalconH1: "独自のアーキテクチャで高速推論が可能。",
     dynDesc_Diffenion: "ディベートに特化したWebAIPocketオリジナルモデル",
-    dynDesc_Gemma4E2B: "LiteRT・GPU専用。WebGPU必須（Chrome系）、約2.3GB"
+    dynDesc_Gemma4E2B: "GPU専用の爆速多言語モデル!",
+    dynDesc_Gemma4E4B: "E2Bよりも回答の正確性が高い"
   },
   en: {
     newChat: "+ New Chat",
@@ -485,7 +486,8 @@ const I18N = {
     dynDesc_LFMVL450M: "A VL model that can read images (Wllama, experimental)",
     dynDesc_FalconH1: "Fast inference with its own architecture.",
     dynDesc_Diffenion: "A WebAIPocket original model, specialized for debate",
-    dynDesc_Gemma4E2B: "LiteRT, GPU-only. WebGPU required (Chrome-based), about 2.3GB",
+    dynDesc_Gemma4E2B: "GPU-only, blazing-fast multilingual model!",
+    dynDesc_Gemma4E4B: "More accurate answers than E2B",
     sysPromptNoneDesc: "Save empty to use no system prompt"
   }
 };

@@ -93,7 +93,7 @@ const I18N = {
     themeLabel: "テーマ",
     themeDark: "ダーク",
     themeLight: "ライト",
-    defaultSystemPrompt: "あなたは様々な質問に答えるアシスタントです。簡素かつ丁寧に答えなさい。",
+    defaultSystemPrompt: "あなたは様々な質問に答える親切なアシスタントです。",
     aboutTagline: "モデルをダウンロードすることで、完全オフラインで動作するAIプラットフォーム。<br>たとえ宇宙でも、端末が動く限りあなたのそばに居続けます。",
     aboutFeaturesLabel: "特徴",
     aboutFeatures1: "HTML・CSS・JSのみで構築。Web上で完結するため、余計なアプリのダウンロードは不要です。ブラウザを使用しますが、サイト自体はオフラインで動作します。URL経由で簡単に共有でき、スマホでもPCでもどの環境でも動作します。",

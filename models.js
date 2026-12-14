@@ -23,7 +23,6 @@ export const MODELS = {
   //ここからLiteRT（GPU専用・WebGPU必須。約2.3GB）
   "Gemma4-E2B": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it-gpu.litertlm",
 };
-};
 
 // VLモデルの mmproj（画像エンコーダ）のURL。本体のキーと対応させる
 export const MMPROJ = {

@@ -187,10 +187,29 @@ document.getElementById('cache-refresh-btn')?.addEventListener('click', refreshC
 document.getElementById('cache-clear-btn')?.addEventListener('click', async ()=>{
   if(!confirm(t('dynCacheClearConfirm'))) return;
   localStorage.removeItem('webllm_model_id');
+  // Cache API 全消し（SWのprecache含む。再読み込みで戻る）
   if('caches' in window){
     const keys = await caches.keys();
     for(const k of keys) await caches.delete(k);
   }
+  // OPFS: ローカル保存モデル（modelsフォルダ）だけ残して他を消す
+  try{
+    const root = await navigator.storage.getDirectory();
+    for await (const name of root.keys()){
+      if(name === 'models') continue;
+      await root.removeEntry(name, { recursive: true });
+    }
+  }catch(e){ console.warn('[cache] OPFS clear failed', e); }
+  // IndexedDB: モデル系の名前のものだけ消す（部屋データ等は触らない）
+  try{
+    const dbs = await indexedDB.databases();
+    for(const db of dbs){
+      if(!db.name) continue;
+      if(/mlc|webllm|wllama|litert|model|cache/i.test(db.name)){
+        indexedDB.deleteDatabase(db.name);
+      }
+    }
+  }catch(e){ console.warn('[cache] IDB clear failed', e); }
   alert(t('dynCacheCleared'));
   refreshCacheInfo();
 });

@@ -31,7 +31,7 @@ wllama.wasm is a WebAssembly build of llama.cpp.
 
 ---
 
-LiteRT-LM
+LiteRT-LM-js
 
 Package: "@litert-lm/core"
 Version: "0.20.1"

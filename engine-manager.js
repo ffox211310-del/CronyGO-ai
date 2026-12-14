@@ -1,18 +1,22 @@
 import { WebLLMEngine } from "./engines/webllm-engine.js";
 import { WllamaEngine } from "./engines/wllama-engine.js";
-import { MODELS, isGGUFModel } from "./models.js";
+import { LiteRTEngine } from "./engines/litert-engine.js";
+import { MODELS, isGGUFModel, isLiteRTModel } from "./models.js";
 
 class EngineManager {
   constructor() {
     this.engines = {
       mlc: new WebLLMEngine(),
       wllama: new WllamaEngine(),
+      litert: new LiteRTEngine(),
     };
     this.current = null;
     this.currentKey = null;
   }
 
   pickEngine(modelId) {
+    // LiteRT の URL も http 始まりなので、GGUF判定より先に見る
+    if (isLiteRTModel(modelId)) return this.engines.litert;
     if (isGGUFModel(modelId)) return this.engines.wllama;
     return this.engines.mlc;
   }
@@ -70,7 +74,8 @@ class EngineManager {
   }
   async loadLocalFile(file, onProgress, opts = {}) {
   if (this.current) { await this.current.unload(); this.current = null; }
-  this.current = this.engines.wllama;
+  const isLiteRT = file.name.toLowerCase().endsWith('.litertlm');
+  this.current = isLiteRT ? this.engines.litert : this.engines.wllama;
   await this.current.loadFromFile(file, onProgress, opts);
   this.currentKey = file.name;
   }

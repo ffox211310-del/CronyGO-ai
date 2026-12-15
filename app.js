@@ -1396,10 +1396,7 @@ clearPendingFile();
       const blob = await new Promise(r => sendCvs.toBlob(r, "image/jpeg", 0.85));
       sendBuf = blob ? await blob.arrayBuffer() : await f.arrayBuffer();
     }
-    bmp.close?.();
-  } catch {
-    sendBuf = await f.arrayBuffer();
-  }
+    
     bmp.close?.();
   } catch {
     sendBuf = await f.arrayBuffer();

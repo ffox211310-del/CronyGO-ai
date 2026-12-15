@@ -1363,9 +1363,11 @@ document.getElementById("attach-btn").addEventListener("click", () => {
   
   const imgRow = document.getElementById("plus-menu-image");
   const camRow = document.getElementById("plus-menu-camera");
+  const canvasRow = document.getElementById("plus-menu-canvas");
   // 開くたびに今のモデルの状態で有効/無効を決め直す（モデル切替後に古い状態が残らない）
   imgRow.disabled = !isVisionModel();
   camRow.disabled = !isVisionModel();
+  canvasRow.disabled = !isVisionModel();
   
   menu.hidden = !menu.hidden;
 });

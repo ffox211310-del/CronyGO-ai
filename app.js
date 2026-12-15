@@ -1231,7 +1231,7 @@ if (key.startsWith("__local__:")) {
     inputEl.placeholder = `${key}${t('dynTypeHereSuffix')}`;
     hideFirstLoadingUI();
     chatEl.querySelector('.empty-state')?.remove();
-    if (isVisionModel() &&!/Firefox/i.test(navigator.userAgent)) {
+    if (engineManager.getCurrentId() === "wllama" && isVisionModel() &&!/Firefox/i.test(navigator.userAgent)) {
     addMessage("system", t('dynFirefoxRecommend'));
   }
 dbg(`model ${key} loaded via ${engineManager.getCurrentId()}`);

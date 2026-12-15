@@ -198,6 +198,19 @@
     <div class="settings-desc" data-i18n="tempDesc">低い=正確、高い=創造的</div>
 
     <div style="margin-top:12px; display:flex; justify-content:space-between; margin-bottom:6px;">
+      <span style="font-size:12px;">Top P</span>
+      <span id="top-p-value" style="font-size:12px; opacity:0.7;">0.9</span>
+    </div>
+    <input type="range" id="top-p-slider" min="0" max="1" step="0.01" value="0.9" style="width:100%">
+    <div class="settings-desc" data-i18n="topPDesc">候補の絞り込み。低い=堅実、高い=自由</div>
+
+    <div style="margin-top:12px; display:flex; justify-content:space-between; margin-bottom:6px;">
+      <span style="font-size:12px;">Top K</span>
+    </div>
+    <input type="number" id="top-k-input" min="1" max="200" step="1" value="40" class="crony-number">
+    <div class="settings-desc" data-i18n="topKDesc">候補数の上限（WebLLMモデルでは効きません）</div>
+
+    <div style="margin-top:12px; display:flex; justify-content:space-between; margin-bottom:6px;">
       <span style="font-size:12px;">Max Tokens</span>
     </div>
     <input type="number" id="max-tokens-input" min="128" max="4096" step="128" value="1024" style="width:100%; background:var(--input-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px;">
@@ -222,12 +235,7 @@
  <div class="settings-section">
   <div class="settings-label" data-i18n="contextLabel">コンテキスト</div>
 
-  <select id="context-size">
-    <option value="1024">1024</option>
-    <option value="2048">2048</option>
-    <option value="4096" selected>4096</option>
-    <option value="8192">8192</option>
-  </select>
+  <div class="crony-select" id="context-size-select"></div>
 
  <div class="settings-desc" data-i18n="contextDesc">会話に保持できる情報量</div>
   <div class="settings-desc" style="color:#ffb84d; margin-top:4px;" data-i18n="contextWarn">
@@ -238,17 +246,13 @@
 <div class="settings-section">
   <div class="settings-label" data-i18n="threadsLabel">CPUスレッド数(WebLLMには適応できません)</div>
 
-  <select id="thread-count">
-    <option value="auto" selected data-i18n="threadsAuto">自動（端末に合わせる）</option>
-    <option value="1">1</option>
-    <option value="2">2</option>
-    <option value="3">3</option>
-    <option value="4">4</option>
-    <option value="5">5</option>
-    <option value="6">6</option>
-    <option value="7">7</option>
-    <option value="8">8</option>
-  </select>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <label style="display:flex; align-items:center; gap:6px; font-size:12px;">
+      <input type="checkbox" id="thread-auto" checked style="width:18px; height:18px; accent-color:var(--accent); cursor:pointer;">
+      <span data-i18n="threadsAuto">自動（端末に合わせる）</span>
+    </label>
+    <input type="number" id="thread-count-input" min="1" max="64" step="1" value="4" class="crony-number" style="flex:1;">
+  </div>
 
  <div class="settings-desc" data-i18n="threadsDesc">GGUFモデルの推論に使うスレッド数</div>
   

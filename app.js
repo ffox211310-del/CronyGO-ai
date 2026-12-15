@@ -1657,6 +1657,9 @@ const repeat_penalty = parseFloat(
   localStorage.getItem('cronygo_repeat_penalty') || 1.1
 );
 
+const top_p = loadStoredTopP();
+const top_k = loadStoredTopK();
+
 // 送信時は think フィールドを落とす（履歴の表示専用。モデルには送らない）
 const sendMessages = messages.map(m => ({ role: m.role, content: m.content}));
 
@@ -1720,6 +1723,8 @@ for await (const chunk of abortFlag? []: engineManager.chat(sendMessages, {
 temperature: temp,
 max_tokens: effMaxTokens,
 repeat_penalty,
+top_p,
+top_k,
 thinking: thinkingOn
 })) {
   

@@ -1988,7 +1988,7 @@ async function startLocalModel(file, saveToBrowser, mmprojFile = null) {
     }
     hideFirstLoadingUI();
 chatEl.querySelector('.empty-state')?.remove();
-    if (engineManager.getCurrentId() === "wllama" && isVisionModel() &&!/Firefox/i.test(navigator.userAgent)) {
+    if (engineManager.getCurrentId() === "wllama" && isVisionModel() && !/Firefox/i.test(navigator.userAgent)) {
       addMessage("system", t('dynFirefoxRecommend'));
     }
     renderSavedList();

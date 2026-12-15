@@ -1447,9 +1447,7 @@ fileInput.addEventListener("change", async () => {
   filePreview.hidden = false;
 });
 refreshFileLimitLabel();
-async function handleImageSelect(input) {
-const f = input.files?.[0];
-input.value = "";
+async function handleImageFile(f) {
 if (!f) return;
 clearPendingImage();
 clearPendingFile();
@@ -1495,9 +1493,9 @@ clearPendingFile();
 attachThumb.src = pendingImage.url;
 attachPreview.hidden = false;
 }
-imageInput.addEventListener("change", () => handleImageSelect(imageInput));
+imageInput.addEventListener("change", () => { const f = imageInput.files?.[0]; imageInput.value = ""; handleImageFile(f); });
 const cameraInput = document.getElementById("camera-input");
-cameraInput.addEventListener("change", () => handleImageSelect(cameraInput));
+cameraInput.addEventListener("change", () => { const f = cameraInput.files?.[0]; cameraInput.value = ""; handleImageFile(f); });
 
 async function sendMessageWithText(forcedText, isRegen = false) {
   

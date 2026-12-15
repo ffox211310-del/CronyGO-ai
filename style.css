@@ -1193,6 +1193,15 @@ header h1,
 #plus-menu-file-limit { font-size: 11px; color: var(--text-sub); }
 #plus-menu button:disabled { opacity: .45; cursor: default; }
 #plus-menu button:not(:disabled):active { transform: scale(0.98); }
+#canvas-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#canvas-overlay[hidden] { display: none; }
+body.light #canvas-overlay { background: rgba(0,0,0,0.25); }
+#canvas-sheet { width: min(92vw,520px); }
+#draw-canvas { display: block; width: 100%; aspect-ratio: 1/1; background: #ffffff; border-radius: 16px; touch-action: none; cursor: crosshair; }
+#canvas-actions { display: flex; gap: 8px; margin-top: 12px; }
+#canvas-actions>button { flex: 1; padding: 12px; border-radius: 12px; background: var(--bg-input); color: var(--text); font-size: 14px; border: 1px solid var(--border-light); cursor: pointer; }
+#canvas-actions>button:active { transform: scale(0.98); }
+#canvas-ok { background: var(--accent); color: #000000; border-color: transparent; font-weight: 700; }
 #attach-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-light); display: block;}
 #attach-clear { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-assistant); color: inherit; font-size: 12px; line-height: 1; cursor: pointer;}
 #file-preview { display: flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 100%; margin-bottom: 4px; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg); font-size: 13px; }

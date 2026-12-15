@@ -166,7 +166,10 @@ initCronySelect(
   (v)=>localStorage.setItem('cronygo_context_size', String(v))
 );
 
-const threadSelect = document.getElementById('thread-count');
+
+
+const threadAuto = document.getElementById('thread-auto');
+const threadInput = document.getElementById('thread-count-input');
 const threadInfo = document.getElementById('thread-info');
 
 function loadStoredThreads(){
@@ -174,14 +177,13 @@ function loadStoredThreads(){
   return v === 'auto' ? 'auto' : (parseInt(v) || 'auto');
 }
 
-if(threadSelect){
-  threadSelect.value = String(loadStoredThreads());
-
-  // 端末のコア数がわかる範囲に選択肢を絞る（最低でも8まで残す）
+if(threadAuto && threadInput){
   const cores = navigator.hardwareConcurrency || 4;
-  [...threadSelect.options].forEach(o=>{
-    if(o.value !== 'auto' && parseInt(o.value) > Math.max(cores, 8)) o.remove();
-  });
+  const stored = loadStoredThreads();
+  threadAuto.checked = stored === 'auto';
+  // 自由入力。実効値はエンジン側 resolveThreads がコア数で頭打ちする
+  threadInput.value = stored === 'auto' ? Math.max(1, Math.min(cores - 2, 8)) : stored;
+  threadInput.disabled = threadAuto.checked;
 
   if(threadInfo){
     threadInfo.textContent = self.crossOriginIsolated
@@ -189,9 +191,21 @@ if(threadSelect){
       : t('dynNoMultithread');
   }
 
-  threadSelect.addEventListener('change', (e)=>{
-    localStorage.setItem('cronygo_threads', e.target.value);
-  });
+  const saveThreads = ()=>{
+    if(threadAuto.checked){
+      localStorage.setItem('cronygo_threads', 'auto');
+      threadInput.disabled = true;
+      return;
+    }
+    let v = parseInt(threadInput.value);
+    if(!Number.isFinite(v)) v = 4;
+    v = Math.min(64, Math.max(1, v));
+    threadInput.value = v;
+    threadInput.disabled = false;
+    localStorage.setItem('cronygo_threads', String(v));
+  };
+  threadAuto.addEventListener('change', saveThreads);
+  threadInput.addEventListener('change', saveThreads);
 }
 
 if(tempSlider){
@@ -206,6 +220,27 @@ if(maxTokensInput){
   maxTokensInput.value = loadStoredMaxTokens();
   maxTokensInput.addEventListener('change', (e)=>{
     localStorage.setItem('cronygo_max_tokens', e.target.value);
+  });
+}
+const topPSlider = document.getElementById('top-p-slider');
+const topPValue = document.getElementById('top-p-value');
+if(topPSlider){
+  topPSlider.value = loadStoredTopP();
+  if(topPValue) topPValue.textContent = topPSlider.value;
+  topPSlider.addEventListener('input', (e)=>{
+    if(topPValue) topPValue.textContent = e.target.value;
+    localStorage.setItem('cronygo_top_p', e.target.value);
+  });
+}
+const topKInput = document.getElementById('top-k-input');
+if(topKInput){
+  topKInput.value = loadStoredTopK();
+  topKInput.addEventListener('change', (e)=>{
+    let v = parseInt(e.target.value);
+    if(!Number.isFinite(v)) v = DEFAULT_TOP_K;
+    v = Math.min(200, Math.max(1, v));
+    e.target.value = v;
+    localStorage.setItem('cronygo_top_k', String(v));
   });
 }
 const fileLimitInput = document.getElementById('file-limit-input');

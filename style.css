@@ -894,6 +894,63 @@ body.light #tutorial-overlay {
   border-color: var(--accent);
 }
 
+
+/* ===== オリジナル選択UI / 数値入力 ===== */
+.crony-number {
+  width: 100%;
+  background: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  outline: none;
+}
+.crony-number:focus { border-color: var(--accent); }
+.crony-number:disabled { opacity: 0.45; }
+.crony-select { position: relative; }
+.crony-select>button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.crony-select>button:focus { border-color: var(--accent); outline: none; }
+.crony-select>button>svg { transition: transform 200ms; flex-shrink: 0; }
+.crony-select.open>button>svg { transform: rotate(180deg); }
+.crony-select>ul {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  z-index: 50;
+  display: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.crony-select.open>ul { display: block; }
+.crony-select>ul>li {
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text);
+}
+.crony-select>ul>li:hover { background: var(--border-light); }
+.crony-select>ul>li.selected { color: var(--accent); font-weight: 600; }
+
 /* ===== PC/タブレット（横長）時のレスポンシブ対応 ===== */
 @media (min-width: 768px) {
   /* ドロワーを常時表示 */

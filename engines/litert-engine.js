@@ -18,6 +18,7 @@ export class LiteRTEngine {
   supportsHotStop = true;
   engine = null;
   localFile = null;
+  visionEnabled = false;
   _lib = null;
   _conversation = null;
   _stopRequested = false;
@@ -48,11 +49,28 @@ export class LiteRTEngine {
     const contextSize = opts.context_size || 4096;
     console.log("[LiteRT] context:", contextSize);
     // backend は公式サンプル通り省略（GPU専用モデルが相手）。
-    // 効かない場合は lib.Backend.GPU_ARTISAN を実機で試す。
-    return lib.Engine.create({
-      model: model,
-      mainExecutorSettings: { maxNumTokens: contextSize },
-    });
+    // 画像入力は visionBackend を指定しないと無効（公式型定義）。
+    // maxNumImages は GPU_ARTISAN モデルで必須。会話は毎ターン作り直しで
+    // 画像は最後の1枚だけなので 1 で足りる（増やすと埋め込み領域を
+    // 先に確保する分メモリを食う）。
+    try {
+      const engine = await lib.Engine.create({
+        model: model,
+        visionBackend: lib.Backend.GPU,
+        mainExecutorSettings: { maxNumTokens: contextSize, maxNumImages: 1 },
+      });
+      this.visionEnabled = true;
+      return engine;
+    } catch (e) {
+      // 画像エンコーダを持たない .litertlm（ローカルファイル等）は
+      // ここで落ちる可能性がある。テキスト専用で読み直す。
+      console.warn("[LiteRT] vision enable failed, retry text-only:", e);
+      this.visionEnabled = false;
+      return lib.Engine.create({
+        model: model,
+        mainExecutorSettings: { maxNumTokens: contextSize },
+      });
+    }
   }
 
   async load(modelKeyOrUrl, onProgress, opts = {}) {
@@ -81,7 +99,7 @@ export class LiteRTEngine {
   }
 
   // content が配列（画像part混じり）の時はテキストだけ抜く。
-  // LiteRT の画像入力は JS API 未公開のため、画像は落とす。
+  // 履歴（preface）はテキストのみで送る設計なので、ここで画像は落とす。
   textOf(content) {
     if (typeof content === "string") return content;
     if (Array.isArray(content)) {
@@ -89,6 +107,21 @@ export class LiteRTEngine {
         .filter(p => p && p.type === "text")
         .map(p => p.text || "")
         .join("");
+    }
+    return "";
+  }
+
+  // 最後のメッセージ用: CronyGO の part 形式 {type:"text",text} /
+  // {type:"image",data:ArrayBuffer} は LiteRT-LM.js の ContentPart と
+  // 同じ形なので、そのまま通す（公式型定義 ImageContentPart）。
+  partsOf(content) {
+    if (typeof content === "string") return content;
+    if (Array.isArray(content)) {
+      const parts = content.filter(p => p && (p.type === "text" || p.type === "image"));
+      // 公式例・Gemma推奨は画像→テキストの順。CronyGOはテキスト→画像で
+      // 作るので、ここで並べ替える。
+      return [...parts.filter(p => p.type === "image"),
+              ...parts.filter(p => p.type === "text")];
     }
     return "";
   }
@@ -133,8 +166,11 @@ export class LiteRTEngine {
     this._conversation = conversation;
 
     try {
-      const prompt = this.textOf(last ? last.content : "");
-      for await (const chunk of conversation.sendMessageStreaming(prompt)) {
+      const prompt = this.partsOf(last ? last.content : "");
+      const outgoing = Array.isArray(prompt)
+        ? { role: last ? last.role : "user", content: prompt }
+        : prompt;
+      for await (const chunk of conversation.sendMessageStreaming(outgoing)) {
         if (this._stopRequested) break;
         // 思考が channels.thought で届くかは未確認（実機の最初の確認項目）。
         // 届いた分は wllama と同じ型付きチャンクで返す。
@@ -164,6 +200,7 @@ export class LiteRTEngine {
   }
 
   async unload() {
+    this.visionEnabled = false;
     if (this.engine) {
       try { await this.engine.delete(); } catch {}
       this.engine = null;

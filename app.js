@@ -1365,24 +1365,41 @@ if (!f) return;
 clearPendingImage();
 clearPendingFile();
   
-  // 速度対策：モデルに渡す画像は長辺256pxまで縮小（画像トークン256→64、表示用URLは元のまま）
-  // ついでに履歴保存用のサムネイル（長辺256pxのJPEG data URL）も同じcanvasで作る
+  // 速度対策（wllama）: モデルに渡す画像は長辺256pxまで縮小
+  // （画像トークン256→64、表示用URLは元のまま）。
+  // LiteRT Gemmaは画像を280トークン固定枠（約65万画素分）で見るので、
+  // 256pxのままだと枠の約1/10しか使えず、文字が潰れる。送信分だけ
+  // 面積65万画素・長辺1280pxまで許す。履歴サムネイルは256pxのまま
+  // （リロード後も表示が残る仕組みは変えない）。
   let sendBuf;
   let thumbUrl = null;
   try {
     const bmp = await createImageBitmap(f);
-    const scale = Math.min(1, 256 / Math.max(bmp.width, bmp.height));
-    const cvs = document.createElement("canvas");
-    cvs.width = Math.round(bmp.width * scale);
-    cvs.height = Math.round(bmp.height * scale);
-    cvs.getContext("2d").drawImage(bmp, 0, 0, cvs.width, cvs.height);
-    thumbUrl = cvs.toDataURL("image/jpeg", 0.7);
-    if (scale < 1) {
-      const blob = await new Promise(r => cvs.toBlob(r, "image/jpeg", 0.85));
-      sendBuf = await blob.arrayBuffer();
-    } else {
+    const makeCanvas = (maxLong, maxArea) => {
+      const scale = Math.min(1, maxLong / Math.max(bmp.width, bmp.height),
+        Math.sqrt(maxArea / (bmp.width * bmp.height)));
+      const cvs = document.createElement("canvas");
+      cvs.width = Math.max(1, Math.round(bmp.width * scale));
+      cvs.height = Math.max(1, Math.round(bmp.height * scale));
+      const ctx = cvs.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+      ctx.drawImage(bmp, 0, 0, cvs.width, cvs.height);
+      return cvs;
+    };
+    thumbUrl = makeCanvas(256, 256 * 256).toDataURL("image/jpeg", 0.7);
+    const isLiteRT = engineManager.getCurrentId() === "litert";
+    if (!isLiteRT && bmp.width <= 256 && bmp.height <= 256) {
       sendBuf = await f.arrayBuffer();
+    } else {
+      const sendCvs = isLiteRT ? makeCanvas(1280, 650000) : makeCanvas(256, 256 * 256);
+      const blob = await new Promise(r => sendCvs.toBlob(r, "image/jpeg", 0.85));
+      sendBuf = blob ? await blob.arrayBuffer() : await f.arrayBuffer();
     }
+    bmp.close?.();
+  } catch {
+    sendBuf = await f.arrayBuffer();
+  }
     bmp.close?.();
   } catch {
     sendBuf = await f.arrayBuffer();

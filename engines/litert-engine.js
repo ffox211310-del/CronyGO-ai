@@ -157,8 +157,8 @@ export class LiteRTEngine {
         samplerParams: {
           type: lib.SamplerType.TOP_P,
           temperature: opts.temperature === undefined ? 0.7 : opts.temperature,
-          p: 0.9,
-          k: 40,
+          p: opts.top_p === undefined ? 0.9 : opts.top_p,
+          k: opts.top_k === undefined ? 40 : opts.top_k,
         },
       },
       filterChannelContentFromKvCache: true,

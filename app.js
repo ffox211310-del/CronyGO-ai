@@ -58,6 +58,18 @@ const DEFAULT_TEMP = 0.7;
 const DEFAULT_MAX_TOKENS = 1024;
 const DEFAULT_CONTEXT_SIZE = 4096;
 const DEFAULT_REPEAT_PENALTY = 1.1;
+const DEFAULT_TOP_P = 0.9;
+const DEFAULT_TOP_K = 40;
+
+function loadStoredTopP(){
+  const v = parseFloat(localStorage.getItem('cronygo_top_p'));
+  return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : DEFAULT_TOP_P;
+}
+
+function loadStoredTopK(){
+  const v = parseInt(localStorage.getItem('cronygo_top_k'));
+  return Number.isFinite(v) ? Math.min(200, Math.max(1, v)) : DEFAULT_TOP_K;
+}
 
 function loadStoredTemp(){
   return parseFloat(localStorage.getItem('cronygo_temp') || DEFAULT_TEMP);

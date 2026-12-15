@@ -66,6 +66,8 @@ this.engine = await webllm.CreateMLCEngine(
     const chunks = await this.engine.chat.completions.create({
   messages,
   temperature: opts.temperature ?? 0.7,
+  top_p: opts.top_p ?? 0.9,
+  // top_k は WebLLM の GenerationConfig に無いので渡さない（設定説明に注記済み）
   max_tokens: opts.max_tokens ?? 1024,
   repetition_penalty: opts.repeat_penalty ?? 1.1,
   stream: true

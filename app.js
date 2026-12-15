@@ -116,15 +116,55 @@ if(repeatPenaltySlider){
   });
 }
 
-const contextSizeSelect = document.getElementById('context-size');
-
-if(contextSizeSelect){
-  contextSizeSelect.value = loadStoredContextSize();
-
-  contextSizeSelect.addEventListener('change', (e)=>{
-    localStorage.setItem('cronygo_context_size', e.target.value);
+// オリジナル選択UI（ネイティブselectの置き換え共通部品）
+// options: [{value, label}]、onChange(value) で通知。表示はCSS変数で
+// ダーク/ライト両対応。ルーム名や言語選択にも同じ部品を使える。
+function initCronySelect(root, options, value, onChange){
+  if(!root) return;
+  root.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  const label = document.createElement('span');
+  btn.appendChild(label);
+  btn.insertAdjacentHTML('beforeend',
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+  const list = document.createElement('ul');
+  let current = value;
+  const render = ()=>{
+    const hit = options.find(o=>String(o.value) === String(current));
+    label.textContent = hit ? hit.label : String(current);
+    [...list.children].forEach(li=>{
+      li.classList.toggle('selected', li.dataset.value === String(current));
+    });
+  };
+  options.forEach(o=>{
+    const li = document.createElement('li');
+    li.textContent = o.label;
+    li.dataset.value = String(o.value);
+    li.addEventListener('click', ()=>{
+      current = o.value;
+      root.classList.remove('open');
+      render();
+      onChange(o.value);
+    });
+    list.appendChild(li);
   });
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    root.classList.toggle('open');
+  });
+  document.addEventListener('click', ()=>root.classList.remove('open'));
+  root.appendChild(btn);
+  root.appendChild(list);
+  render();
 }
+
+initCronySelect(
+  document.getElementById('context-size-select'),
+  [1024, 2048, 4096, 8192].map(v=>({ value: v, label: String(v) })),
+  loadStoredContextSize(),
+  (v)=>localStorage.setItem('cronygo_context_size', String(v))
+);
 
 const threadSelect = document.getElementById('thread-count');
 const threadInfo = document.getElementById('thread-info');

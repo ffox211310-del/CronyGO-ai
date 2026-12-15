@@ -111,8 +111,19 @@
 
 <div id="plus-menu" hidden>
 <button id="plus-menu-file" type="button"><span data-i18n="plusFile">ファイルをアップロード</span> <span id="plus-menu-file-limit">1000文字まで</span></button>
+<button id="plus-menu-canvas" type="button"><span data-i18n="plusCanvas">キャンパス</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
 <button id="plus-menu-image" type="button" data-i18n="plusImage">画像を追加</button>
 <button id="plus-menu-camera" type="button" data-i18n="plusCamera">カメラで撮る</button>
+</div>
+<div id="canvas-overlay" hidden>
+<div id="canvas-sheet">
+<canvas id="draw-canvas"></canvas>
+<div id="canvas-actions">
+<button id="canvas-clear" type="button" data-i18n="canvasClear">全消し</button>
+<button id="canvas-cancel" type="button" data-i18n="canvasCancel">キャンセル</button>
+<button id="canvas-ok" type="button">OK</button>
+</div>
+</div>
 </div>
 <input type="file" id="image-input" accept="image/*" hidden>
 <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>

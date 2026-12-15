@@ -1497,6 +1497,84 @@ imageInput.addEventListener("change", () => { const f = imageInput.files?.[0]; i
 const cameraInput = document.getElementById("camera-input");
 cameraInput.addEventListener("change", () => { const f = cameraInput.files?.[0]; cameraInput.value = ""; handleImageFile(f); });
 
+// ===== キャンパス（描いて画像として添付。送信経路は画像添付と共通） =====
+const canvasOverlay = document.getElementById("canvas-overlay");
+const drawCanvas = document.getElementById("draw-canvas");
+const drawCtx = drawCanvas.getContext("2d");
+let drawing = false;
+let lastX = 0;
+let lastY = 0;
+
+function clearDrawCanvas() {
+  const side = drawCanvas.clientWidth;
+  drawCtx.fillStyle = "#ffffff";
+  drawCtx.fillRect(0, 0, side, side);
+}
+function openCanvas() {
+  canvasOverlay.hidden = false;
+  // 表示サイズに合わせて内部解像度を決める（devicePixelRatio対応、上限2倍）
+  const side = drawCanvas.clientWidth;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  drawCanvas.width = Math.round(side * dpr);
+  drawCanvas.height = Math.round(side * dpr);
+  drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawCtx.strokeStyle = "#000000";
+  drawCtx.lineWidth = 3.5;
+  drawCtx.lineCap = "round";
+  drawCtx.lineJoin = "round";
+  clearDrawCanvas();
+}
+function closeCanvas() {
+  drawing = false;
+  canvasOverlay.hidden = true;
+}
+function drawPos(e) {
+  const r = drawCanvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+document.getElementById("plus-menu-canvas").addEventListener("click", () => {
+  document.getElementById("plus-menu").hidden = true;
+  openCanvas();
+});
+drawCanvas.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary) return;
+  e.preventDefault();
+  drawCanvas.setPointerCapture(e.pointerId);
+  const p = drawPos(e);
+  drawing = true;
+  lastX = p.x;
+  lastY = p.y;
+  // タップだけでも点が残るように
+  drawCtx.beginPath();
+  drawCtx.moveTo(p.x, p.y);
+  drawCtx.lineTo(p.x, p.y);
+  drawCtx.stroke();
+});
+drawCanvas.addEventListener("pointermove", (e) => {
+  if (!drawing || !e.isPrimary) return;
+  e.preventDefault();
+  const p = drawPos(e);
+  drawCtx.beginPath();
+  drawCtx.moveTo(lastX, lastY);
+  drawCtx.lineTo(p.x, p.y);
+  drawCtx.stroke();
+  lastX = p.x;
+  lastY = p.y;
+});
+const endDraw = () => { drawing = false; };
+drawCanvas.addEventListener("pointerup", endDraw);
+drawCanvas.addEventListener("pointercancel", endDraw);
+document.getElementById("canvas-clear").addEventListener("click", clearDrawCanvas);
+document.getElementById("canvas-cancel").addEventListener("click", closeCanvas);
+canvasOverlay.addEventListener("click", (e) => { if (e.target === canvasOverlay) closeCanvas(); });
+document.getElementById("canvas-ok").addEventListener("click", () => {
+  drawCanvas.toBlob((blob) => {
+    closeCanvas();
+    if (!blob) return;
+    // 画像添付と全く同じ経路へ渡す（サムネイル生成・256px/1280px分岐・pendingImage）
+    handleImageFile(new File([blob], "canvas.png", { type: "image/png" }));
+  }, "image/png");
+});
 async function sendMessageWithText(forcedText, isRegen = false) {
   
 let text = isRegen ? "" : (forcedText || inputEl.value).trim();

@@ -1251,7 +1251,9 @@ dbg(`model ${key} loaded via ${engineManager.getCurrentId()}`);
 // localVisionLoaded を true にする（立てる配線はエンジン側ブロック）。
 let localVisionLoaded = false;
 function isVisionModel() {
-  if (engineManager.getCurrentId() !== "wllama") return false;
+  const id = engineManager.getCurrentId();
+  if (id === "litert") return !!engineManager.engines.litert.visionEnabled;
+  if (id !== "wllama") return false;
   return !!MMPROJ[engineManager.currentKey] || localVisionLoaded;
 }
 

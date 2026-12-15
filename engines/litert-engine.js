@@ -73,15 +73,137 @@ export class LiteRTEngine {
     }
   }
 
+  // ---- LiteRTモデルの保存（OPFS litert-cache/） ----
+  // @litert-lm/core はモデルを保存せず、毎回URLからストリームする。
+  // CronyGO側でOPFSに保存し、次回はFileを直接渡す
+  // （loadFromFileと同じ経路。Engine.createはURL文字列/Blob・File/
+  // ReadableStreamを受け付ける、公式ドキュメント）。
+  // litert-cache/ はキャッシュ削除ボタンで消える側
+  // （削除ハンドラはOPFSのmodels/だけ残して他を消す仕様）。
+  cacheFileName(url) {
+    try {
+      const name = new URL(url).pathname.split("/").pop() || "model.litertlm";
+      return decodeURIComponent(name).replace(/[^\w.\-]/g, "_");
+    } catch { return "model.litertlm"; }
+  }
+
+  async cacheDir(create) {
+    const root = await navigator.storage.getDirectory();
+    return root.getDirectoryHandle("litert-cache", { create: !!create });
+  }
+
+  // 保存済みで、URLとサイズがmetaと合う時だけFileを返す。
+  // metaはダウンロード完了後にだけ書くので、途中切れの残骸は掴まない。
+  async getCachedModel(url) {
+    try {
+      const dir = await this.cacheDir(false);
+      const name = this.cacheFileName(url);
+      const metaFile = await (await dir.getFileHandle(name + ".json")).getFile();
+      const meta = JSON.parse(await metaFile.text());
+      if (meta.url !== url) return null;
+      const file = await (await dir.getFileHandle(name)).getFile();
+      if (!file.size || file.size !== meta.size) return null;
+      return file;
+    } catch { return null; }
+  }
+
+  async deleteCachedModel(url) {
+    try {
+      const dir = await this.cacheDir(false);
+      const name = this.cacheFileName(url);
+      await dir.removeEntry(name).catch(() => {});
+      await dir.removeEntry(name + ".json").catch(() => {});
+      } catch {}
+  }
+
+  // fetchストリームをOPFSへ書きながら進捗を出す（0〜90%）。
+  // 失敗したら例外。呼び出し側がURLストリーム読み込みに落とす。
+  async downloadAndCache(url, onProgress) {
+    const res = await fetch(url);
+    if (!res.ok || !res.body) {
+      throw new Error("download failed: HTTP " + res.status);
+    }
+    // content-encoding付きだと展開後サイズと合わないので、その時は総量不明扱い
+    const total = res.headers.get("content-encoding")
+      ? 0
+      : (parseInt(res.headers.get("content-length") || "0", 10) || 0);
+    if (total && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      const free = (est.quota || 0) - (est.usage || 0);
+      if (free && free < total * 1.05) throw new Error("not enough storage");
+    }
+    try { await navigator.storage.persist?.(); } catch {}
+    const dir = await this.cacheDir(true);
+    const name = this.cacheFileName(url);
+    const fh = await dir.getFileHandle(name, { create: true });
+    const writable = await fh.createWritable(); // 既存ファイルは切り捨て
+    const reader = res.body.getReader();
+    let received = 0;
+    let lastPct = -1;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        await writable.write(value);
+        received += value.byteLength;
+        if (onProgress && total) {
+          const pct = Math.floor(received / total * 90);
+          if (pct !== lastPct) {
+            lastPct = pct;
+            onProgress(pct, "downloading "
+              + (received / 1073741824).toFixed(2) + "/"
+              + (total / 1073741824).toFixed(2) + "GB");
+          }
+        }
+      }
+      await writable.close();
+    } catch (e) {
+      try { await writable.abort(); } catch {}
+      throw e;
+    }
+    if (total && received !== total) throw new Error("download size mismatch");
+    // 完了マーカー。ここまで来て初めて「保存済み」になる
+    const meta = { url: url, size: received, savedAt: new Date().toISOString() };
+    const mh = await dir.getFileHandle(name + ".json", { create: true });
+    const mw = await mh.createWritable();
+    await mw.write(JSON.stringify(meta));
+    await mw.close();
+    return fh.getFile();
+  }
+
   async load(modelKeyOrUrl, onProgress, opts = {}) {
     await this.assertWebGpu();
     const model = MODELS[modelKeyOrUrl] || modelKeyOrUrl;
     if (!model) throw new Error("Unknown model key: " + modelKeyOrUrl);
     await this.unload();
-    // Engine.create に進捗コールバックは無い。% は出せない。
-    if (onProgress) onProgress(0, "LiteRT loading (no progress %)");
     console.log("[LiteRT] loading:", modelKeyOrUrl, "->", model);
-    this.engine = await this.createEngine(model, opts);
+    const isUrl = /^https?:\/\//.test(model);
+    let file = isUrl ? await this.getCachedModel(model) : null;
+    if (file) {
+      if (onProgress) onProgress(95, "loading cached model");
+      try {
+        this.engine = await this.createEngine(file, opts);
+      } catch (e) {
+        // 保存ファイルが壊れていたら捨てて、落とし直しに回す
+        console.warn("[LiteRT] cached model failed, re-download:", e);
+        await this.deleteCachedModel(model);
+        file = null;
+      }
+    }
+    if (!this.engine) {
+      if (isUrl) {
+        try {
+          file = await this.downloadAndCache(model, onProgress);
+        } catch (e) {
+          // 容量不足・保存失敗でも動くように、従来のURLストリームへ
+          console.warn("[LiteRT] save failed, stream from URL:", e);
+          await this.deleteCachedModel(model);
+          file = null;
+        }
+      }
+      if (onProgress) onProgress(95, "loading model");
+      this.engine = await this.createEngine(file || model, opts);
+    }
     this.localFile = null;
     if (onProgress) onProgress(100, "done");
   }

@@ -1766,9 +1766,12 @@ if (lastUser) lastUser.content = [
   
 // 設定スイッチ（デフォルトON。'0'の時だけOFF）
 const thinkingOn = localStorage.getItem('cronygo_thinking')!== '0';
-// Wllama時のみ実効max_tokensにThink予算(+2048)を上乗せする。
-// Think自体の上限はロード時の reasoning_budget_tokens: 2048 が担保する
-const effMaxTokens = engineManager.getCurrentId() === 'wllama' && thinkingOn ? max_tokens + 2048 : max_tokens;
+// Think対応エンジン（wllama / LiteRT）ではThink ON時に実効max_tokensへThink予算(+2048)を上乗せする。
+// wllamaはThink自体の上限をロード時の reasoning_budget_tokens: 2048 が担保する。
+// LiteRTはThink上限を別に切れず maxOutputTokens 一本なので、+2048は思考分の余裕。
+// 本文の上限は下の bodyTokens カウンタ（Thinkチャンクは数えない）が max_tokens で守る。
+const currentEngineId = engineManager.getCurrentId();
+const effMaxTokens = (currentEngineId === 'wllama' || currentEngineId === 'litert') && thinkingOn ? max_tokens + 2048 : max_tokens;
 
 // コンテキスト自動トリム: 見積もりが予算を超えたら古い発言から送信対象を外す（部屋の履歴自体は消さない）
 {

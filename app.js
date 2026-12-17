@@ -611,10 +611,24 @@ if (!text) return '';
 const t = preprocessMarkdown(String(text).trim());
 // LaTeX数式は marked に食われる前に退避して、後でKaTeX描画する
 const BS = String.fromCharCode(92);
+const NL = String.fromCharCode(10);
 const maths = [];
-const mathRe = new RegExp(BS + BS + '([[(])([^]*?)(?:' + BS + BS + ']|' + BS + BS + '[)])', 'g');
-const protectedText = t.replace(mathRe, (m, open, inner) => {
-maths.push({ inner: inner, display: open === '[' });
+// ドル2つ囲みと角括弧囲みは表示数式、ドル1つ囲みと丸括弧囲みは行内数式。ドル2つを先に判定する
+const mathRe = new RegExp(
+BS + '$' + BS + '$([^]*?)' + BS + '$' + BS + '$' + '|' +
+BS + BS + '[[]([^]*?)' + BS + BS + ']' + '|' +
+BS + BS + '[(]([^]*?)' + BS + BS + '[)]' + '|' +
+'(?<![A-Za-z0-9_$' + BS + BS + '])' + BS + '$([^ $](?:[^$' + NL + ']*?[^ $])?)' + BS + '$(?![A-Za-z0-9_$])',
+'g');
+const protectedText = t.replace(mathRe, (m, dd, br, par, inline) => {
+const inner = dd !== undefined ? dd : (br !== undefined ? br : (par !== undefined ? par : inline));
+if (!inner || !inner.trim()) return m;
+// 行内ドルは金額の誤検出を避ける: 改行跨ぎ禁止、英字もバックスラッシュも無いものは数式にしない
+if (inline !== undefined) {
+if (inner.includes(NL)) return m;
+if (!/[A-Za-z]/.test(inner) && !inner.includes(BS)) return m;
+}
+maths.push({ inner: inner, display: dd !== undefined || br !== undefined });
 return '@@MATH' + (maths.length - 1) + '@@';
 });
 let html;

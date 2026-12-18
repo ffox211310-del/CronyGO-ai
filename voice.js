@@ -23,6 +23,11 @@ export class VoiceManager {
     this._isSpeakingQueue = false;
     this.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     this.isSupported = !!this.SpeechRecognition;
+    this._wakeLock = null;
+    this._wakeLockWanted = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this._wakeLockWanted && !this._wakeLock) this._acquireWakeLock();
+    });
     // Croni専用ボイス
     this.rate = 0.92;
     this.pitch = 1.38;
@@ -31,6 +36,23 @@ export class VoiceManager {
     try{ this.preferredVoiceURI = localStorage.getItem(this.LS_VOICE); }catch{}
   }
   _dbg(msg) { try { if (window.__cronyDbg) window.__cronyDbg(msg); } catch {} }
+  async _acquireWakeLock() {
+    this._wakeLockWanted = true;
+    if (!navigator.wakeLock || this._wakeLock || this._wakeLockPending) return;
+    this._wakeLockPending = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!this._wakeLockWanted) { try { lock.release(); } catch {} return; }
+      this._wakeLock = lock;
+      this._dbg('[Voice] wakeLock acquired');
+      lock.addEventListener('release', () => { this._dbg('[Voice] wakeLock released'); if (this._wakeLock === lock) this._wakeLock = null; });
+    } catch (e) { this._dbg('[Voice] wakeLock FAIL ' + e.message); this._wakeLock = null; }
+    finally { this._wakeLockPending = false; }
+  }
+  _releaseWakeLock() {
+    this._wakeLockWanted = false;
+    if (this._wakeLock) { try { this._wakeLock.release(); } catch {} this._wakeLock = null; }
+  }
   removeConsecutiveDuplicates(text) {
     if (!text || text.length < 2) return text;
     let t = text.trim();
@@ -111,7 +133,7 @@ export class VoiceManager {
     };
     rec.onerror = (e) => {
       this._dbg(`[Voice] onerror ${e.error}`); console.error('[Voice]', e);
-      if (e.error === 'not-allowed') { this.isListening = false; this.onStatus(t('dynVoiceMicNeeded'), 'idle'); }
+      if (e.error === 'not-allowed') { this._releaseWakeLock(); this.isListening = false; this.onStatus(t('dynVoiceMicNeeded'), 'idle'); }
       else if ((!this.isSpeaking || this.bargeIn) && this.isListening) { this.onStatus(t('dynVoiceReconnectingError').replace('{error}', e.error), 'on'); setTimeout(() => { if (this.isListening && (!this.isSpeaking || this.bargeIn)) { try { rec.start();} catch {}}}, 800); }
     };
     this.recognition = rec; return rec;
@@ -122,11 +144,12 @@ export class VoiceManager {
     if (!this.recognition) this.init();
     try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); this._dbg('[Voice] getUserMedia ok'); }
     catch (e) { this._dbg('[Voice] getUserMedia FAIL '+e.message); alert(t('dynVoiceAlertMicNeeded') + e.message); this.onStatus(t('dynVoiceNoMic'), 'idle'); return false; }
+    this._acquireWakeLock();
     this.isListening = true; this.isSpeaking = false; this.finalBuffer = ''; this.lastFinalChunk = ''; this.wasListeningBeforeSpeak = false; clearTimeout(this._autoSendTimer);
     try { this.recognition.start(); this._dbg('[Voice] rec start ok'); } catch (e) { this._dbg('[Voice] rec start FAIL '+e.message); setTimeout(() => { try { this.recognition.start(); } catch {} }, 200); }
     return true;
   }
-  stop() { this._dbg('[Voice] stop()'); this.isListening = false; this.isSpeaking = false; this.wasListeningBeforeSpeak = false; clearTimeout(this._autoSendTimer); if (this.recognition) try { this.recognition.stop(); } catch {} this.clearQueue(false); this.onStatus(t('dynVoiceStopped'), 'idle'); }
+  stop() { this._dbg('[Voice] stop()'); this._releaseWakeLock(); this.isListening = false; this.isSpeaking = false; this.wasListeningBeforeSpeak = false; clearTimeout(this._autoSendTimer); if (this.recognition) try { this.recognition.stop(); } catch {} this.clearQueue(false); this.onStatus(t('dynVoiceStopped'), 'idle'); }
   speak(text, opts = {}) {
     this._dbg(`[TTS] speak len=${text?.length} "${text?.slice(0,30)}"`);
     const cleaned = this.cleanForTTS(text); if (!cleaned) return;
